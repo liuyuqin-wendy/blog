@@ -7,16 +7,29 @@ echo   Publish blog
 echo ==========================================
 echo.
 
+if not exist ".git" (
+    echo [x] .git not found. Run this file from D:\blog
+    goto end
+)
+
 git add -A
+if errorlevel 1 (
+    echo [x] "git add" failed. Close other git programs and try again.
+    goto end
+)
+
 git diff --cached --quiet
-if %errorlevel%==0 (
+if not errorlevel 1 (
     echo [i] No changes found. Nothing to publish.
     goto end
 )
 
 echo [1/3] Committing...
 git commit -m "update blog %date% %time%"
-if errorlevel 1 goto end
+if errorlevel 1 (
+    echo [x] Commit failed.
+    goto end
+)
 
 echo.
 echo [2/3] Pushing to GitHub...
