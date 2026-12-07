@@ -1,4 +1,4 @@
-baseURL = "https://wendyinfra.pages.dev/"
+baseURL = "https://wendyinfra.wendyliu202211.workers.dev/"
 locale = "zh-cn"
 defaultContentLanguage = "zh-cn"
 title = "Wendy 的 AI Infra 手记"

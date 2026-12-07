@@ -1,6 +1,8 @@
 # Wendy 的 AI Infra 手记
 
-用 [Hugo](https://gohugo.io/) + [PaperMod](https://github.com/adityatelange/hugo-PaperMod) 搭的个人博客，托管在 Cloudflare Pages（免费）。
+用 [Hugo](https://gohugo.io/) + [PaperMod](https://github.com/adityatelange/hugo-PaperMod) 搭的个人博客，托管在 Cloudflare Workers（免费）。
+
+**线上地址**：https://wendyinfra.wendyliu202211.workers.dev
 
 - 写文章 = 新建一个 Markdown 文件，`git push` 后自动上线
 - 站内搜索已内置，不需要任何后端
@@ -14,10 +16,12 @@ content/
   about.md          关于页
   archives.md       归档页（自动生成列表）
   search.md         搜索页
-hugo.toml           站点总配置：标题、菜单、评论参数
+hugo.toml           站点总配置：标题、菜单、baseURL、评论参数
+wrangler.toml       Cloudflare Workers 配置：告诉它静态文件在 public/
 layouts/_partials/comments.html   评论组件（Giscus）
+assets/css/extended/eye-friendly.css  护眼配色
 themes/PaperMod/    主题（已内置，不要改）
-static/             图片等静态资源
+static/             图片、favicon 等静态资源
 public/             构建产物（自动生成，不进仓库）
 .tools/             本地 Hugo 可执行文件（不进仓库）
 ```
@@ -63,40 +67,54 @@ ShowToc: true
 - 图片建议压成 WebP、单张控制在 300KB 以内，加载快很多
 - 代码块直接写 ``` 即可，行内代码用反引号
 
-## 发布到 Cloudflare Pages
+## 发布到 Cloudflare Workers
 
-### 第 1 步：传到 GitHub
+已经部署过一次，日常只需要：
 
-1. 注册 [GitHub](https://github.com) 账号
-2. 新建一个仓库，名字随意（比如 `blog`），**公开或私有都可以**
-3. 把这个目录的所有文件推上去。不想用命令行的话，装 [GitHub Desktop](https://desktop.github.com/)，`Add local repository` 选中本目录，然后 `Publish`
+```powershell
+git add -A
+git commit -m "更新文章"
+git push
+```
 
-注意：`public/`、`.tools/` 已经在 `.gitignore` 里，不会被推送，这是对的。
+Cloudflare 会自动重新构建并部署，1–2 分钟后线上生效。
 
-### 第 2 步：连接 Cloudflare Pages
+### 从零重建的完整步骤
 
-1. 注册 [Cloudflare](https://dash.cloudflare.com/) 账号（免费）
-2. 控制台左侧 **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
-3. 授权 GitHub，选中刚建的仓库
-4. 构建配置填：
+1. 代码推到 GitHub 仓库（本博客用 `liuyuqin-wendy/blog`）
+2. 注册 [Cloudflare](https://dash.cloudflare.com/)（免费）
+3. **Workers & Pages** → **Create** → 选 **Workers** 标签 → **Connect to Git**
+4. 授权 GitHub，选中仓库
+5. 填写：
 
-   | 项目 | 值 |
+   | 字段 | 值 |
    |---|---|
-   | Framework preset | None |
+   | Project name | `wendyinfra`（决定网址前缀） |
    | Build command | `hugo --minify` |
-   | Build output directory | `public` |
+   | Deploy command | `npx wrangler deploy`（保持默认） |
 
-5. 展开 **Environment variables**，加一条：
+6. 添加构建变量：
 
    | 变量名 | 值 |
    |---|---|
    | `HUGO_VERSION` | `0.171.1` |
 
-   **这条必须加**，否则 Cloudflare 会用自带的旧版 Hugo，构建会失败。
+   **这条必须加**。Cloudflare 构建镜像自带的 Hugo 是 0.147.7，而 PaperMod 要求 ≥ 0.158.0，不加一定构建失败。
 
-6. 点 **Save and Deploy**，等一两分钟。成功后地址是 `https://<项目名>.pages.dev`，项目名填 `wendyinfra` 就是 `wendyinfra.pages.dev`
+7. 点 **Deploy**，等 1–2 分钟
 
-以后每次 `git push`，Cloudflare 会自动重新构建部署，不用手动操作。
+仓库根目录的 `wrangler.toml` 告诉 Cloudflare 静态文件在哪：
+
+```toml
+name = "wendyinfra"
+compatibility_date = "2026-12-07"
+
+[assets]
+directory = "./public"
+not_found_handling = "404-page"
+```
+
+上线地址形如 `https://wendyinfra.<你的子域名>.workers.dev`。
 
 ## 开启评论（可选，5 分钟）
 
@@ -122,27 +140,49 @@ ShowToc: true
 
 没填之前评论区不会显示，不影响站点其他功能。
 
+## 常见问题
+
+**`git push` 报 `Recv failure: Connection was reset`**
+
+网络直连 GitHub 被重置，给这一次推送挂上代理（不要写进 git 配置，端口会变）：
+
+```powershell
+git -c http.proxy=http://127.0.0.1:7897 push
+```
+
+端口按你当前 VPN 的实际端口填。
+
+**Cloudflare 构建报 `hugo v0.158.0 or greater is required`**
+
+`HUGO_VERSION` 没配或配错。去 Workers 项目 → **Settings** → **Build** → **Build variables and secrets** 加上 `HUGO_VERSION=0.171.1`，然后 **Retry deployment**（改变量不会自动重建）。
+
+**改了文章但线上没更新**
+
+检查 `git push` 是否成功（`git status` 看有没有未推送的提交），然后去 Cloudflare 的 Deployments 页看最新一次构建状态。
+
 ## 常改的东西
 
 | 想改什么 | 改哪里 |
 |---|---|
 | 站点标题、副标题 | `hugo.toml` 的 `title` / `params.description` |
+| 线上域名 | `hugo.toml` 的 `baseURL` |
 | 首页那段自我介绍 | `hugo.toml` 的 `[params.homeInfoParams]` |
 | 导航菜单 | `hugo.toml` 的 `[[menu.main]]` |
 | 关于页 | `content/about.md` |
 | 邮箱、GitHub 图标 | `hugo.toml` 的 `[[params.socialIcons]]` |
 | 默认配色 | `hugo.toml` 的 `defaultTheme`（`auto` / `light` / `dark`） |
+| 护眼颜色 | `assets/css/extended/eye-friendly.css` 里的 rgb 值 |
 
 ## 以后想买域名
 
 博客稳定更新之后，花几十块买个 `.com`（`wendyinfra.com` 目前还没被注册）：
 
 1. 在 Cloudflare 或 Namecheap 买域名
-2. Cloudflare Pages 项目 → **Custom domains** → 添加域名，按提示改 DNS
-3. 把 `hugo.toml` 里的 `baseURL` 改成新域名，push
+2. Workers 项目 → **Settings** → **Domains & Routes** → **Add custom domain**
+3. 把 `hugo.toml` 的 `baseURL` 改成新域名，`git push`
 
 不需要迁移站点，旧地址也能继续访问。
 
 ## 免费额度
 
-Cloudflare Pages 免费版每月 500 次构建、带宽不限。个人博客一天发三篇也用不完，不用管它。
+Workers 免费版每天 10 万次请求，个人博客远远用不到；仓库也更到 Git 上，不存在服务器费用。
