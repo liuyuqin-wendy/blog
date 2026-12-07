@@ -1,0 +1,27 @@
+{{- /*
+  评论组件：Giscus（基于 GitHub Discussions，免费、无服务器）
+  未配置 params.giscus.repoId 时不渲染任何内容，站点照常工作。
+  配置方法见项目根目录 README.md 第 4 步。
+*/ -}}
+{{- with site.Params.giscus -}}
+{{- if and .repo .repoId .categoryId -}}
+<div class="comments" style="margin-top: 2rem;">
+  <script src="https://giscus.app/client.js"
+    data-repo="{{ .repo }}"
+    data-repo-id="{{ .repoId }}"
+    data-category="{{ .category | default "General" }}"
+    data-category-id="{{ .categoryId }}"
+    data-mapping="{{ .mapping | default "pathname" }}"
+    data-strict="0"
+    data-reactions-enabled="{{ .reactionsEnabled | default "1" }}"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="{{ .theme | default "preferred_color_scheme" }}"
+    data-lang="{{ .lang | default "zh-CN" }}"
+    data-loading="lazy"
+    crossorigin="anonymous"
+    async>
+  </script>
+</div>
+{{- end -}}
+{{- end -}}

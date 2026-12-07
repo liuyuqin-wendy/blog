@@ -1,0 +1,12 @@
+# 构建产物
+public/
+resources/_gen/
+.hugo_build.lock
+
+# 本地工具（Hugo 二进制、下载缓存），不进仓库
+.tools/
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+*.zip

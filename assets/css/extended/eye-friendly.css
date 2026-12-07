@@ -1,0 +1,85 @@
+/* ────────────────────────────────────────────────────────────────
+   护眼配色（暖色低对比）
+   覆盖 PaperMod 的 CSS 变量，不改主题文件本身。
+   想微调只需要改下面的 rgb 值，保存后本地预览会立即生效。
+   ──────────────────────────────────────────────────────────────── */
+
+:root {
+  /* 浅色：米黄纸感，不用纯白，降低蓝光和对比度 */
+  --theme: rgb(250, 248, 242);          /* 页面底色 */
+  --entry: rgb(253, 251, 246);          /* 卡片背景 */
+  --primary: rgb(45, 42, 37);           /* 标题 */
+  --secondary: rgb(122, 114, 102);      /* 次要信息：日期、标签 */
+  --tertiary: rgb(219, 212, 199);       /* 分隔线、边框 */
+  --content: rgb(62, 57, 49);           /* 正文 */
+  --code-bg: rgb(241, 236, 226);        /* 行内代码底 */
+  --code-block-bg: rgb(43, 41, 36);     /* 代码块底（深色，保证可读） */
+  --border: rgb(230, 223, 210);
+  --radius: 8px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  /* 深色：暖黑，不用纯黑，避免长时间看刺眼 */
+  --theme: rgb(33, 32, 29);
+  --entry: rgb(45, 43, 39);
+  --primary: rgb(228, 222, 209);
+  --secondary: rgb(152, 144, 130);
+  --tertiary: rgb(64, 61, 55);
+  --content: rgb(206, 199, 186);
+  --code-bg: rgb(52, 49, 44);
+  --code-block-bg: rgb(27, 26, 24);
+  --border: rgb(56, 53, 47);
+  color-scheme: dark;
+}
+
+/* 列表页默认用 --code-bg 做底色，会和文章页不一致，统一成页面底色 */
+.list {
+  background: var(--theme);
+}
+
+[data-theme="dark"] .list {
+  background: var(--theme);
+}
+
+/* 中文阅读优化：字号、行高、字间距 */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  letter-spacing: 0.01em;
+}
+
+.post-content {
+  font-size: 16.5px;
+  line-height: 1.85;
+}
+
+.post-content p,
+.post-content li {
+  margin-bottom: 0.85em;
+}
+
+/* 标题不要纯黑，和暖色背景更协调 */
+.post-title,
+.post-content h1,
+.post-content h2,
+.post-content h3,
+.entry-header h2 {
+  color: var(--primary);
+}
+
+/* 选中文字：淡豆沙绿 */
+::selection {
+  background: rgba(150, 190, 140, 0.35);
+}
+
+/* 图片轻微降亮度，夜里看不刺眼 */
+.post-content img {
+  border-radius: 6px;
+}
+
+/* 代码块圆角与行高微调 */
+.post-content pre {
+  border-radius: 6px;
+  line-height: 1.65;
+}
