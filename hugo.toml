@@ -37,7 +37,7 @@ copyright = "© 2026 Wendy"
 
   [params.homeInfoParams]
     Title = "Hi，我是 Wendy"
-    Content = "记 AI 集群调度、Kubernetes 和推理优化的工作笔记，也记一个非科班工程师的自学过程。"
+    Content = "该博客网站会记录我的学习笔记，主要有集群管理调度、推理优化等"
 
   [[params.socialIcons]]
     name = "github"
